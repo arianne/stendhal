@@ -2142,6 +2142,10 @@ public abstract class RPEntity extends CombatEntity {
 	}
 
 	protected boolean isEquipped(Predicate<Item> condition, int amount) {
+		if (amount <= 0) {
+			logger.error("isEquipped " + condition + " called for negative amount " + amount, new Throwable());
+			return false;
+		}
 		Iterable<Item> matching = getAllEquipped(condition)::iterator;
 		int count = 0;
 		for (Item item : matching) {
@@ -2154,6 +2158,11 @@ public abstract class RPEntity extends CombatEntity {
 	}
 
 	protected boolean drop(Predicate<Item> condition, int amount) {
+		if (amount <= 0) {
+			logger.error("drop " + condition + " called for non-positive amount " + amount, new Throwable());
+			return false;
+		}
+
 		if (!isEquipped(condition, amount)) {
 			return false;
 		}

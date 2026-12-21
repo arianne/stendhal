@@ -199,6 +199,10 @@ public class RPEntityTest {
 		entity.equip("bag", bag);
 		bag.getSlot("content").add(ItemTestHelper.createItem("money", 40));
 		assertEquals(42, entity.getNumberOfEquipped("money"));
+		assertFalse(entity.drop("money", 0));
+		assertEquals(42, entity.getNumberOfEquipped("money"));
+		assertFalse(entity.drop("money", -1));
+		assertEquals(42, entity.getNumberOfEquipped("money"));
 		entity.drop("money", 5);
 		assertEquals(37, entity.getNumberOfEquipped("money"));
 
