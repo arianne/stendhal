@@ -29,6 +29,11 @@ public class MarkScrollAction implements ActionListener {
 			count = Integer.parseInt(action.get("quantity"));
 		}
 
+		if (count <= 0) {
+			player.sendPrivateText("You need to mark at least one empty scroll.");
+			return;
+		}
+
 		// can't try to drop the scroll straight away as teleport may not be allowed
 		if(player.isEquipped("empty scroll", count)) {
 
