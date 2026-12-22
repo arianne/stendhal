@@ -1,5 +1,5 @@
 /***************************************************************************
- *                 Copyright © 2023-2024 - Faiumoni e. V.                  *
+ *                 Copyright © 2023-2026 - Faiumoni e. V.                  *
  ***************************************************************************
  *                                                                         *
  *   This program is free software; you can redistribute it and/or modify  *
@@ -270,7 +270,9 @@ export class Client {
 				Client.instance.unloading = true;
 				let currentUrl = encodeURI(window.location.pathname + window.location.hash);
 				let url = config["client_login_url"].replace("[url]", currentUrl);
-				window.location.href = url;
+				if (url.startsWith("/") || url.startsWith("http")) {
+					window.location.href = url;
+				}
 				return;
 			}
 
