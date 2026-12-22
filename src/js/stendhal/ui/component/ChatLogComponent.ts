@@ -180,7 +180,7 @@ export class ChatLogComponent extends Component {
 		const rcol = document.createElement("div");
 		rcol.className = "logcolR lognormal";
 		if (orator) {
-			rcol.innerHTML += orator + ": ";
+			rcol.innerText += orator + ": ";
 		}
 		// create a copy so old emoji line isn't removed
 		rcol.appendChild(emoji.cloneNode());
