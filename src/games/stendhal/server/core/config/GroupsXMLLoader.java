@@ -96,8 +96,8 @@ class GroupsXMLLoader extends DefaultHandler {
 		SAXParser saxParser;
 
 		// Use the default (non-validating) parser
-		final SAXParserFactory factory = SAXParserFactory.newInstance();
 		try {
+			final SAXParserFactory factory = XMLUtil.createSafeSAXParserFactory();
 			saxParser = factory.newSAXParser();
 		} catch (final ParserConfigurationException ex) {
 			throw new SAXException(ex);

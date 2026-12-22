@@ -88,8 +88,8 @@ public final class ItemsXMLLoader extends DefaultHandler {
 	public List<DefaultItem> load(final URI uri) throws SAXException {
 		list = new LinkedList<DefaultItem>();
 		// Use the default (non-validating) parser
-		final SAXParserFactory factory = SAXParserFactory.newInstance();
 		try {
+			final SAXParserFactory factory = XMLUtil.createSafeSAXParserFactory();
 			// Parse the input
 			final SAXParser saxParser = factory.newSAXParser();
 

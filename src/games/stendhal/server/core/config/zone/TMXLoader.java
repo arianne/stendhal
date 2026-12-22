@@ -36,6 +36,7 @@ import games.stendhal.common.Base64;
 import games.stendhal.common.tiled.LayerDefinition;
 import games.stendhal.common.tiled.StendhalMapStructure;
 import games.stendhal.common.tiled.TileSetDefinition;
+import games.stendhal.server.core.config.XMLUtil;
 
 /**
  * Loads a TMX file to server so it can understand: a) The objects layer b) The
@@ -266,19 +267,11 @@ public class TMXLoader {
 	}
 
 	private StendhalMapStructure unmarshal(final InputStream in) throws Exception {
-		final DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+		final DocumentBuilderFactory factory = XMLUtil.createSafeDocumentBuilderFactory();
 		Document doc;
 		try {
 			factory.setIgnoringComments(true);
 			factory.setIgnoringElementContentWhitespace(true);
-			factory.setExpandEntityReferences(false);
-			// Xerces normally tries to retrieve the dtd, even when it's not used - and
-			// dies if it fails.
-			try {
-				factory.setAttribute("http://apache.org/xml/features/nonvalidating/load-external-dtd", false);
-			} catch (final IllegalArgumentException e) {
-				logger.warn(e, e);
-			}
 
 			final DocumentBuilder builder = factory.newDocumentBuilder();
 			doc = builder.parse(in, xmlPath);

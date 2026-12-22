@@ -137,8 +137,8 @@ public final class CreaturesXMLLoader extends DefaultHandler {
 	public List<DefaultCreature> load(final URI ref) throws SAXException {
 		list = new LinkedList<DefaultCreature>();
 		// Use the default (non-validating) parser
-		final SAXParserFactory factory = SAXParserFactory.newInstance();
 		try {
+			final SAXParserFactory factory = XMLUtil.createSafeSAXParserFactory();
 			// Parse the input
 			final SAXParser saxParser = factory.newSAXParser();
 

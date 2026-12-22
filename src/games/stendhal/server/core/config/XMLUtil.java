@@ -1,5 +1,5 @@
 /***************************************************************************
- *                   (C) Copyright 2003-2023 - Stendhal                    *
+ *                   (C) Copyright 2003-2026 - Stendhal                    *
  ***************************************************************************
  ***************************************************************************
  *                                                                         *
@@ -20,9 +20,11 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Set;
 
+import javax.xml.XMLConstants;
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.parsers.ParserConfigurationException;
+import javax.xml.parsers.SAXParserFactory;
 import javax.xml.transform.OutputKeys;
 import javax.xml.transform.Transformer;
 import javax.xml.transform.TransformerException;
@@ -35,11 +37,60 @@ import org.w3c.dom.Element;
 import org.w3c.dom.Node;
 import org.xml.sax.InputSource;
 import org.xml.sax.SAXException;
+import org.xml.sax.SAXNotRecognizedException;
+import org.xml.sax.SAXNotSupportedException;
 
 /**
  * XML utility methods for DOM reading.
  */
 public class XMLUtil {
+	private static final String DISALLOW_DOCTYPE_DECL = "http://apache.org/xml/features/disallow-doctype-decl";
+	private static final String EXTERNAL_GENERAL_ENTITIES = "http://xml.org/sax/features/external-general-entities";
+	private static final String EXTERNAL_PARAMETER_ENTITIES = "http://xml.org/sax/features/external-parameter-entities";
+	private static final String LOAD_EXTERNAL_DTD = "http://apache.org/xml/features/nonvalidating/load-external-dtd";
+
+	/**
+	 * Create a SAX parser factory hardened against XML external entity (XXE)
+	 * attacks.
+	 *
+	 * @return a hardened SAX parser factory
+	 * @throws ParserConfigurationException if the parser cannot be configured
+	 */
+	public static SAXParserFactory createSafeSAXParserFactory() throws ParserConfigurationException {
+		final SAXParserFactory factory = SAXParserFactory.newInstance();
+		try {
+			factory.setFeature(DISALLOW_DOCTYPE_DECL, true);
+			factory.setFeature(EXTERNAL_GENERAL_ENTITIES, false);
+			factory.setFeature(EXTERNAL_PARAMETER_ENTITIES, false);
+			factory.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);
+			factory.setXIncludeAware(false);
+		} catch (final SAXNotRecognizedException | SAXNotSupportedException ex) {
+			final ParserConfigurationException pce = new ParserConfigurationException(
+					"Could not configure secure XML parser: " + ex.getMessage());
+			pce.initCause(ex);
+			throw pce;
+		}
+		return factory;
+	}
+
+	/**
+	 * Create a DOM parser factory hardened against XML external entity (XXE)
+	 * attacks.
+	 *
+	 * @return a hardened document builder factory
+	 * @throws ParserConfigurationException if the parser cannot be configured
+	 */
+	public static DocumentBuilderFactory createSafeDocumentBuilderFactory() throws ParserConfigurationException {
+		final DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+		factory.setFeature(EXTERNAL_GENERAL_ENTITIES, false);
+		factory.setFeature(EXTERNAL_PARAMETER_ENTITIES, false);
+		factory.setFeature(LOAD_EXTERNAL_DTD, false);
+		factory.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);
+		factory.setXIncludeAware(false);
+		factory.setExpandEntityReferences(false);
+		return factory;
+	}
+
 
 	/**
 	 * Get all the direct children elements of an element.
@@ -226,7 +277,7 @@ public class XMLUtil {
 	public static Document parse(final InputSource is) throws SAXException,
 			IOException {
 		try {
-			final DocumentBuilder builder = DocumentBuilderFactory.newInstance().newDocumentBuilder();
+			final DocumentBuilder builder = createSafeDocumentBuilderFactory().newDocumentBuilder();
 
 			return builder.parse(is);
 		} catch (final ParserConfigurationException ex) {

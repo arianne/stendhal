@@ -52,8 +52,8 @@ public final class SpellXMLLoader extends DefaultHandler {
 	public Collection<DefaultSpell> load(URI uri) throws SAXException {
 		loadedSpells = new LinkedList<DefaultSpell>();
 		// Use the default (non-validating) parser
-		final SAXParserFactory factory = SAXParserFactory.newInstance();
 		try {
+			final SAXParserFactory factory = XMLUtil.createSafeSAXParserFactory();
 			// Parse the input
 			final SAXParser saxParser = factory.newSAXParser();
 
