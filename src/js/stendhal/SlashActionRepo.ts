@@ -1,5 +1,5 @@
 /***************************************************************************
- *                   (C) Copyright 2003-2024 - Stendhal                    *
+ *                   (C) Copyright 2003-2026 - Stendhal                    *
  ***************************************************************************
  *                                                                         *
  *   This program is free software; you can redistribute it and/or modify  *
@@ -1459,7 +1459,7 @@ export class SlashActionRepo {
 				return true;
 			}
 
-			url += name + ".html";
+			url += encodeURIComponent(name) + ".html";
 			Chat.log("info", "Trying to open #" + url + " in your browser.");
 			window.location.href = url;
 			return true;
