@@ -1,5 +1,5 @@
 /***************************************************************************
- *                    Copyright © 2024 - Faiumoni e. V.                    *
+ *                  Copyright © 2024-2026 - Faiumoni e. V.                 *
  ***************************************************************************
  ***************************************************************************
  *                                                                         *
@@ -75,13 +75,13 @@ export class ScreenCapture {
 			Chat.log("warning", "Audio capture not supported");
 		}
 		Chat.log("client", "Starting video capture ...");
-		Chat.log("client", "&nbsp;&nbsp;MIME type: " + this.def.mime);
-		Chat.log("client", "&nbsp;&nbsp;framerate: " + this.def.framerate.toFixed(2) + " frames/sec");
+		Chat.log("client", "  MIME type: " + this.def.mime);
+		Chat.log("client", "  framerate: " + this.def.framerate.toFixed(2) + " frames/sec");
 		if (this.def.codec) {
-			Chat.log("client", "&nbsp;&nbsp;video encoder: " + this.def.codec + " (" + this.def.bitrate
+			Chat.log("client", "  video encoder: " + this.def.codec + " (" + this.def.bitrate
 					+ " bits/sec)");
 			if (this.def.acodec) {
-				Chat.log("client", "&nbsp;&nbsp;audio encoder: " + this.def.acodec + " ("
+				Chat.log("client", "  audio encoder: " + this.def.acodec + " ("
 						+ this.def.abitrate + " bits/sec)");
 			}
 		}
