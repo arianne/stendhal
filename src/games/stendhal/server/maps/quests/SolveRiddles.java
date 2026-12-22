@@ -34,6 +34,7 @@ import games.stendhal.common.Rand;
 import games.stendhal.common.parser.ConversationParser;
 import games.stendhal.common.parser.Sentence;
 import games.stendhal.common.parser.SimilarExprMatcher;
+import games.stendhal.server.core.config.XMLUtil;
 import games.stendhal.server.core.engine.SingletonRepository;
 import games.stendhal.server.core.engine.StendhalRPZone;
 import games.stendhal.server.entity.npc.ChatAction;
@@ -146,8 +147,8 @@ public class SolveRiddles extends AbstractQuest {
 				SAXParser parser;
 
 				// Use the default (non-validating) parser
-				final SAXParserFactory factory = SAXParserFactory.newInstance();
 				try {
+					final SAXParserFactory factory = XMLUtil.createSafeSAXParserFactory();
 					parser = factory.newSAXParser();
 					parser.parse(in, this);
 				} catch (final Exception e) {
