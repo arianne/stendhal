@@ -364,7 +364,7 @@ export class SlashActionRepo {
 		const unavailable: string[] = [];
 		for (const gname in help.grouping) {
 			// add spacing for clarity
-			help.info.push("&nbsp;");
+			help.info.push(" ");
 			help.info.push(gname + ":");
 			for (let t of help.grouping[gname]) {
 				// underscore command line
@@ -397,13 +397,13 @@ export class SlashActionRepo {
 					}
 					helpTemp.splice(0, 1);
 					for (const li of helpTemp) {
-						actionHelp.push("&nbsp;&nbsp;" + li);
+						actionHelp.push("  " + li);
 					}
 				} else {
 					unavailable.push(t);
 				}
 				if (action.aliases) {
-					actionHelp.push("&nbsp;&nbsp;Aliases: " + action.aliases.join(", "));
+					actionHelp.push("  Aliases: " + action.aliases.join(", "));
 				}
 				actionHelp[0] += "'";
 				help.info = [...help.info, ...actionHelp];
@@ -815,7 +815,7 @@ export class SlashActionRepo {
 		execute: (type: string, params: string[], remainder: string): boolean => {
 			const emojilist = singletons.getEmojiStore().getEmojiList().sort();
 			for (const idx in emojilist) {
-				emojilist[idx] = "&nbsp;&nbsp;- :" + emojilist[idx] + ":";
+				emojilist[idx] = "  - :" + emojilist[idx] + ":";
 			}
 			emojilist.splice(0, 0, emojilist.length + " emojis available:");
 			Chat.log("client", emojilist);
@@ -871,8 +871,8 @@ export class SlashActionRepo {
 				desc.push("Make #player leader of group.");
 			} else if (sparams === "lootmode single|shared") {
 				desc.push("Set looting mode for group.");
-				desc.push("&nbsp;&nbsp;single: Only group leader can loot.");
-				desc.push("&nbsp;&nbsp;shared: Any group member can loot.");
+				desc.push("  single: Only group leader can loot.");
+				desc.push("  shared: Any group member can loot.");
 			} else if (sparams === "kick <player>") {
 				desc.push("Kick #player from group.");
 			} else if (sparams === "part") {
@@ -1185,7 +1185,7 @@ export class SlashActionRepo {
 				Chat.log("client", "<value> is a number in the range 0 to 100.");
 				Chat.log("client", "Current volume levels:");
 				for (const l of layers) {
-					Chat.log("client", "&nbsp;&nbsp;- " + l + " -> " + stendhal.sound.getVolume(l) * 100);
+					Chat.log("client", "  - " + l + " -> " + stendhal.sound.getVolume(l) * 100);
 				}
 			} else if (typeof(vol) !== "undefined") {
 				if (!/^\d+$/.test(vol)) {
