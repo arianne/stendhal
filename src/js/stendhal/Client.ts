@@ -259,7 +259,9 @@ export class Client {
 				Client.instance.unloading = true;
 				let currentUrl = encodeURI(window.location.pathname + window.location.hash);
 				let url = config["client_login_url"].replace("[url]", currentUrl);
-				window.location.href = url;
+				if (url.startsWith("/") || url.startsWith("http")) {
+					window.location.href = url;
+				}
 				return;
 			}
 
