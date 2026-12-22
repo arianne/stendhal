@@ -15,7 +15,8 @@ package games.stendhal.server.actions;
 import static games.stendhal.common.constants.Actions.OUTFIT;
 import static games.stendhal.common.constants.Actions.VALUE;
 
-import games.stendhal.common.MathHelper;
+import java.util.regex.Pattern;
+
 import games.stendhal.common.constants.SkinColor;
 import games.stendhal.server.core.engine.GameEvent;
 import games.stendhal.server.entity.Outfit;
@@ -26,7 +27,15 @@ import marauroa.common.game.RPAction;
  * Changes the outfit for the player
  */
 public class OutfitAction implements ActionListener {
-	private static String COLOR_MAP = "outfit_colors";
+	private static final String COLOR_MAP = "outfit_colors";
+
+	/**
+	 * Valid color values are decimal 24-bit RGB values, or signed 32-bit ARGB
+	 * values with an opaque alpha channel as sent by the Java client.
+	 */
+	private static final Pattern COLOR_PATTERN = Pattern.compile("-?[0-9]{1,8}");
+	private static final int MIN_COLOR = -0x1000000; // 0xFF000000 as signed int
+	private static final int MAX_COLOR = 0xFFFFFF;
 
 	public static void register() {
 		CommandCenter.register(OUTFIT, new OutfitAction());
@@ -52,38 +61,60 @@ public class OutfitAction implements ActionListener {
 				//player.setOutfit(outfit, false);
 
 				// Players may change hair color
-				String color = action.get("hair");
-				if (color != null) {
-					player.put(COLOR_MAP, "hair", color);
-				} else {
-					player.remove(COLOR_MAP, "hair");
-				}
+				setOrRemoveColor(player, "hair", action.get("hair"));
 
 				// Players may change eyes color
-				color = action.get("eyes");
-				if (color != null) {
-					player.put(COLOR_MAP, "eyes", color);
-				} else {
-					player.remove(COLOR_MAP, "eyes");
-				}
+				setOrRemoveColor(player, "eyes", action.get("eyes"));
 
 				// Players may change dress color
-				color = action.get("dress");
-				if (color != null) {
-					player.put(COLOR_MAP, "dress", color);
-				} else {
-					player.remove(COLOR_MAP, "dress");
-				}
+				setOrRemoveColor(player, "dress", action.get("dress"));
 
 				// Players may change skin color
-				color = action.get("skin");
+				final String skin = action.get("skin");
+				final Integer skinColor = parseColor(skin);
 				// Only allow certain skin colors.
-				if (color != null && SkinColor.isValidColor(MathHelper.parseInt(color))) {
-					player.put(COLOR_MAP, "skin", color);
+				if (skinColor != null && SkinColor.isValidColor(skinColor)) {
+					player.put(COLOR_MAP, "skin", skin);
 				} else {
 					player.remove(COLOR_MAP, "skin");
 				}
 			}
+		}
+	}
+
+	/**
+	 * Store a player-selectable outfit color after validating it.
+	 *
+	 * @param player player whose outfit color is changed
+	 * @param key outfit color layer name
+	 * @param color client supplied color value
+	 */
+	private static void setOrRemoveColor(final Player player, final String key, final String color) {
+		if (parseColor(color) != null) {
+			player.put(COLOR_MAP, key, color);
+		} else {
+			player.remove(COLOR_MAP, key);
+		}
+	}
+
+	/**
+	 * Parse and validate a client supplied outfit color.
+	 *
+	 * @param color color value as sent by the client
+	 * @return the parsed color, or <code>null</code> if the value is invalid
+	 */
+	private static Integer parseColor(final String color) {
+		if (color == null || !COLOR_PATTERN.matcher(color).matches()) {
+			return null;
+		}
+		try {
+			final int value = Integer.parseInt(color);
+			if (value < MIN_COLOR || value > MAX_COLOR) {
+				return null;
+			}
+			return value;
+		} catch (final NumberFormatException e) {
+			return null;
 		}
 	}
 }
