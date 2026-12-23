@@ -1,6 +1,21 @@
 Changelog
 ---------
----------
+
+1.49.2
+*security*
+- security update of Marauroa to version 3.8.8
+- limit file access to known subfolders in /data
+- prevent dropping of negative amounts of items
+- validate outfit color strings
+- configure XML parsers securely to prevent XXE attacks
+- fixed potential url injection in /profile and on login return
+- fixed encoded spaces in /help
+
+
+1.49.1
+*security*
+- fixed a security vulnerability in the web client that allowed html injection via crafted chat messages
+
 
 1.49
 
