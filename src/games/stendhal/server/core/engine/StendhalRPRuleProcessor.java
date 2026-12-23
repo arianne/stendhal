@@ -1,5 +1,5 @@
 /***************************************************************************
- *                    (C) Copyright 2003-2025 - Marauroa                   *
+ *                    (C) Copyright 2003-2026 - Marauroa                   *
  ***************************************************************************
  ***************************************************************************
  *                                                                         *
@@ -18,7 +18,10 @@ import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.LinkedList;
 import java.util.List;
@@ -79,6 +82,9 @@ public class StendhalRPRuleProcessor implements IRPRuleProcessor {
 
 	/** The logger instance. */
 	private static final Logger logger = Logger.getLogger(StendhalRPRuleProcessor.class);
+
+	private static final Set<String> ALLOWED_DATA_DIRECTORIES = Collections.unmodifiableSet(
+			new HashSet<String>(Arrays.asList("font", "gui", "languages", "maps", "music", "sounds", "sprites")));
 
 	/** The Singleton instance. */
 	protected static StendhalRPRuleProcessor instance;
@@ -849,12 +855,18 @@ public class StendhalRPRuleProcessor implements IRPRuleProcessor {
 	 */
 	@Override
 	public InputStream getResource(String resource) {
-		if (resource.startsWith("/tiled") || resource.startsWith("/data")) {
+		if (isAllowedDataResource(resource)) {
 			return StendhalRPRuleProcessor.class.getClassLoader().getResourceAsStream(resource.substring(1));
 		}
-		if (resource.startsWith("/tileset")) {
-			return StendhalRPRuleProcessor.class.getClassLoader().getResourceAsStream("tiled" + resource);
-		}
 		return null;
+	}
+
+	private static boolean isAllowedDataResource(String resource) {
+		if (!resource.startsWith("/data/")) {
+			return false;
+		}
+		final int slash = resource.indexOf('/', 6);
+		final String directory = resource.substring(6, slash < 0 ? resource.length() : slash);
+		return ALLOWED_DATA_DIRECTORIES.contains(directory);
 	}
 }
