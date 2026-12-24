@@ -9,6 +9,8 @@ Changelog
 - validate outfit color strings
 - configure XML parsers securely to prevent XXE attacks
 - fixed potential url injection in /profile and on login return
+- security update of Marauroa to version 3.9.8
+*fixes*
 - fixed encoded spaces in /help
 
 
